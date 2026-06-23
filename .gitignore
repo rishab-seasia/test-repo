@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+.playwright-cli/
+.features-gen/
+test-results/
+html-report/
+json-report/
+package-lock.json
+.env
