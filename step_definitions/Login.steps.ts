@@ -16,6 +16,14 @@ When('I log in with username {string} and password {string}', async ({}, usernam
   await loginPage.clickLoginBtn();
 });
 
+Then('I should see an error message {string}', async ({}, expectedMessage: string) => {
+  await loginPage.verifyErrorMessage(expectedMessage);
+});
+
+Then('I am still on the login page', async ({}) => {
+  await loginPage.verifyStillOnLoginPage();
+});
+
 Then('I am successfully logged in', async ({}) => {
   await loginPage.verifyLoginSuccess();
 });
