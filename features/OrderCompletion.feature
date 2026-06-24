@@ -1,26 +1,21 @@
 @OrderCompletion
-Feature: TC-09 - Verify Successful Order Completion
-  Verify that a user can successfully complete a purchase and reach the order confirmation page.
+Feature: Order Completion
 
   @TC-30555 @OrderCompletionP2
-  Scenario: Complete a purchase and verify order confirmation
-    Given I am on the Sauce Labs demo application
-    When I log in with username "standard_user" and password "secret_sauce"
-    Then I am successfully logged in
-    
-    When I add a product to the cart
-    And I navigate to the shopping cart
-    Then the cart page displays the added items
-    
-    When I click the Checkout button
-    Then the checkout page loads
-    
-    When I enter checkout information with first name "John", last name "Doe", postal code "12345"
-    And I click the Continue button
+  Scenario: Verify successful order completion
+    Given I am on the login page
+    When I enter valid credentials
+    Then I am logged in
+    When I add the first product to the cart
+    Then the cart badge shows one item
+    When I navigate to the cart page
+    Then the cart page displays the added item
+    When I click the checkout button
+    Then the checkout information form is displayed
+    When I enter checkout information with first name "John" last name "Doe" and postal code "12345"
+    When I click the continue button
     Then the checkout overview page is displayed
-    
-    Then the order summary can be reviewed
-    When I click the Finish button
+    When I click the finish button
     Then the order confirmation page is displayed
-    And the success message "THANK YOU FOR YOUR ORDER" is visible
-    And the confirmation page URL contains "checkout-complete.html"
+    Then the success message "THANK YOU FOR YOUR ORDER" is displayed
+    Then the page URL contains checkout-complete
