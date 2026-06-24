@@ -11,7 +11,7 @@ export default defineConfig({
     testDir,
     fullyParallel: true,
     retries: process.env.CI ? 2 : 0,
-    workers: process.env.CI ? parseInt(process.env.workers || '1') : undefined,
+    workers: process.env.CI ? process.env.workers : undefined,
     reporter: [
         ['html', { outputFolder: 'html-report', open: 'never' }],
         ['json', { outputFile: 'json-report/results.json' }],
