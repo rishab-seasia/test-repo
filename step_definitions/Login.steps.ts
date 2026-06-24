@@ -16,6 +16,26 @@ When('I log in with username {string} and password {string}', async ({}, usernam
   await loginPage.clickLoginBtn();
 });
 
+When('I enter invalid username {string} in the Username field', async ({}, username: string) => {
+  await loginPage.fillUsername(username);
+});
+
+When('I enter invalid password {string} in the Password field', async ({}, password: string) => {
+  await loginPage.fillPassword(password);
+});
+
+When('I click the Login button', async ({}) => {
+  await loginPage.clickLoginBtn();
+});
+
+Then('error message {string} is displayed', async ({}, expectedMessage: string) => {
+  await loginPage.verifyErrorMessage(expectedMessage);
+});
+
+Then('I remain on the login page', async ({}) => {
+  await loginPage.verifyLoginPageStillVisible();
+});
+
 Then('I am successfully logged in', async ({}) => {
   await loginPage.verifyLoginSuccess();
 });
