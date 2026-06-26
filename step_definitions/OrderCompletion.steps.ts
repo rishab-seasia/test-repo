@@ -1,97 +1,71 @@
 import { createBdd } from 'playwright-bdd';
-import { InventoryPage, CartPage, CheckoutStepOnePage, CheckoutOverviewPage, OrderConfirmationPage } from '../pages/OrderCompletion.page';
+import { OrderCompletionPage } from '../pages/OrderCompletion.page';
 
 const { When, Then } = createBdd();
 
-let inventoryPage: InventoryPage;
-let cartPage: CartPage;
-let checkoutStepOnePage: CheckoutStepOnePage;
-let checkoutOverviewPage: CheckoutOverviewPage;
-let orderConfirmationPage: OrderConfirmationPage;
+let orderPage: OrderCompletionPage;
 
-When('I add a product to the cart', async ({ page }) => {
-  inventoryPage = new InventoryPage(page);
-  await inventoryPage.addProductToCart(0);
+When('I add the backpack to the cart', async ({ page }) => {
+  orderPage = new OrderCompletionPage(page);
+  await orderPage.addBackpackToCart();
 });
 
-When('I navigate to the shopping cart', async ({ page }) => {
-  if (!inventoryPage) {
-    inventoryPage = new InventoryPage(page);
-  }
-  await inventoryPage.navigateToCart();
+Then('the cart badge should show one item', async () => {
+  await orderPage.verifyCartBadgeCount('1');
 });
 
-Then('the cart page displays the added items', async ({ page }) => {
-  cartPage = new CartPage(page);
-  await cartPage.verifyItemsInCart();
+When('I navigate to the cart page', async () => {
+  await orderPage.clickCartIcon();
 });
 
-When('I click the Checkout button', async ({ page }) => {
-  if (!cartPage) {
-    cartPage = new CartPage(page);
-  }
-  await cartPage.clickCheckout();
+Then('the cart page is displayed with added items', async () => {
+  await orderPage.verifyCartPageLoaded();
 });
 
-Then('the checkout page loads', async ({ page }) => {
-  checkoutStepOnePage = new CheckoutStepOnePage(page);
-  await checkoutStepOnePage.verifyCheckoutPageLoaded();
+When('I click the checkout button', async () => {
+  await orderPage.clickCheckoutButton();
 });
 
-When('I enter checkout information with first name {string}, last name {string}, postal code {string}', async ({ page }, firstName: string, lastName: string, postalCode: string) => {
-  if (!checkoutStepOnePage) {
-    throw new Error('Checkout Step One page not initialized');
-  }
-  await checkoutStepOnePage.fillCheckoutInfo(firstName, lastName, postalCode);
+Then('the checkout information page is loaded', async () => {
+  await orderPage.verifyCheckoutInfoPageLoaded();
 });
 
-When('I click the Continue button', async ({ page }) => {
-  if (!checkoutStepOnePage) {
-    throw new Error('Checkout Step One page not initialized');
-  }
-  await checkoutStepOnePage.clickContinue();
+When('I enter checkout information', async () => {
+  await orderPage.fillCheckoutInformation(
+    process.env.CHECKOUT_FIRST_NAME!,
+    process.env.CHECKOUT_LAST_NAME!,
+    process.env.CHECKOUT_POSTAL_CODE!,
+  );
 });
 
-Then('the checkout overview page is displayed', async ({ page }) => {
-  checkoutOverviewPage = new CheckoutOverviewPage(page);
-  await checkoutOverviewPage.verifyOrderSummary();
+When('I click the continue button', async () => {
+  await orderPage.clickContinueButton();
 });
 
-Then('the order summary can be reviewed', async ({ page }) => {
-  if (!checkoutOverviewPage) {
-    throw new Error('Checkout Overview page not initialized');
-  }
-  await checkoutOverviewPage.getOrderTotal();
+Then('the checkout overview page is loaded', async () => {
+  await orderPage.verifyCheckoutOverviewPageLoaded();
 });
 
-When('I click the Finish button', async ({ page }) => {
-  if (!checkoutOverviewPage) {
-    throw new Error('Checkout Overview page not initialized');
-  }
-  await checkoutOverviewPage.clickFinish();
+When('I review the order summary', async () => {
+  await orderPage.reviewOrderSummary();
 });
 
-Then('the order confirmation page is displayed', async ({ page }) => {
-  orderConfirmationPage = new OrderConfirmationPage(page);
-  await orderConfirmationPage.verifyConfirmationPageDisplayed();
+Then('the order items and prices are displayed correctly', async () => {
+  await orderPage.verifyOrderSummaryVisible();
 });
 
-Then('the success message {string} is visible', async ({ page }, expectedMessage: string) => {
-  if (!orderConfirmationPage) {
-    throw new Error('Order Confirmation page not initialized');
-  }
-  const actualMessage = await orderConfirmationPage.verifySuccessMessage();
-  if (!actualMessage.includes(expectedMessage)) {
-    throw new Error(`Expected message containing "${expectedMessage}" but got "${actualMessage}"`);
-  }
+When('I click the finish button', async () => {
+  await orderPage.clickFinishButton();
 });
 
-Then('the confirmation page URL contains {string}', async ({ page }, expectedUrlPart: string) => {
-  if (!orderConfirmationPage) {
-    throw new Error('Order Confirmation page not initialized');
-  }
-  const urlMatches = await orderConfirmationPage.verifyPageUrl();
-  if (!urlMatches) {
-    throw new Error(`Expected URL to contain "${expectedUrlPart}"`);
-  }
+Then('the order confirmation page is displayed', async () => {
+  await orderPage.verifyConfirmationPageLoaded();
+});
+
+Then('the thank you message is displayed', async () => {
+  await orderPage.verifyThankYouMessage();
+});
+
+Then('the page URL contains checkout complete', async () => {
+  await orderPage.verifyCheckoutCompleteUrl();
 });
