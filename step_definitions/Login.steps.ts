@@ -15,7 +15,21 @@ When('I log in with username {string} and password {string}', async ({}, usernam
   await loginPage.fillPassword(password);
   await loginPage.clickLoginBtn();
 });
-
 Then('I am successfully logged in', async ({}) => {
   await loginPage.verifyLoginSuccess();
+});
+
+Then('An error message should be displayed with text {string}', async ({}, expectedMessage: string) => {
+  await loginPage.verifyErrorMessageDisplayed(expectedMessage);
+});
+
+Then('The user should remain on the login page', async ({}) => {
+  await loginPage.verifyUserOnLoginPage();
+});
+
+Then('The login form should still be visible', async ({}) => {
+  const isVisible = await loginPage.isLoginFormVisible();
+  if (!isVisible) {
+    throw new Error('Login form is not visible');
+  }
 });
