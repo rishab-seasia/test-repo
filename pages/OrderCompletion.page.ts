@@ -1,139 +1,111 @@
 import { type Page, type Locator } from '@playwright/test';
 import { expect } from '@playwright/test';
 
-export class InventoryPage {
-  private readonly addToCartBtns: Locator;
-  private readonly shoppingCartLink: Locator;
+export class OrderCompletionPage {
+  private readonly addBackpackButton: Locator;
   private readonly cartBadge: Locator;
-
-  constructor(private readonly page: Page) {
-    this.addToCartBtns = page.getByTestId('add-to-cart');
-    this.shoppingCartLink = page.locator('.shopping_cart_link');
-    this.cartBadge = page.locator('.shopping_cart_badge');
-  }
-
-  async addProductToCart(index: number = 0): Promise<void> {
-    const buttons = await this.addToCartBtns.all();
-    if (buttons.length === 0) {
-      throw new Error('No add-to-cart buttons found on inventory page');
-    }
-    const btnToClick = buttons[index];
-    await btnToClick.click();
-  }
-
-  async navigateToCart(): Promise<void> {
-    await this.shoppingCartLink.click();
-  }
-
-  async getCartItemCount(): Promise<string> {
-    return this.cartBadge.textContent();
-  }
-}
-
-export class CartPage {
-  private readonly cartItems: Locator;
-  private readonly checkoutBtn: Locator;
-  private readonly cartContainer: Locator;
-
-  constructor(private readonly page: Page) {
-    this.cartItems = page.locator('.cart_item');
-    this.checkoutBtn = page.locator('#checkout');
-    this.cartContainer = page.locator('.cart_list');
-  }
-
-  async verifyItemsInCart(): Promise<void> {
-    await expect(this.cartItems.first()).toBeVisible();
-    await this.page.waitForURL(/cart/);
-  }
-
-  async clickCheckout(): Promise<void> {
-    await this.checkoutBtn.click();
-  }
-}
-
-export class CheckoutStepOnePage {
+  private readonly cartIcon: Locator;
+  private readonly checkoutButton: Locator;
   private readonly firstNameInput: Locator;
   private readonly lastNameInput: Locator;
   private readonly postalCodeInput: Locator;
-  private readonly continueBtn: Locator;
-  private readonly checkoutForm: Locator;
+  private readonly continueButton: Locator;
+  private readonly inventoryItems: Locator;
+  private readonly subtotalLabel: Locator;
+  private readonly taxLabel: Locator;
+  private readonly totalLabel: Locator;
+  private readonly finishButton: Locator;
+  private readonly confirmationContainer: Locator;
+  private readonly completeHeader: Locator;
 
   constructor(private readonly page: Page) {
-    this.firstNameInput = page.locator('#first-name');
-    this.lastNameInput = page.locator('#last-name');
-    this.postalCodeInput = page.locator('#postal-code');
-    this.continueBtn = page.locator('#continue');
-    this.checkoutForm = page.locator('.checkout_info');
+    this.addBackpackButton    = page.getByTestId('add-to-cart-sauce-labs-backpack');
+    this.cartBadge            = page.getByTestId('shopping-cart-badge');
+    this.cartIcon             = page.getByTestId('shopping-cart-link');
+    this.checkoutButton       = page.getByTestId('checkout');
+    this.firstNameInput       = page.getByTestId('firstName');
+    this.lastNameInput        = page.getByTestId('lastName');
+    this.postalCodeInput      = page.getByTestId('postalCode');
+    this.continueButton       = page.getByTestId('continue');
+    this.inventoryItems       = page.getByTestId('inventory-item');
+    this.subtotalLabel        = page.getByTestId('subtotal-label');
+    this.taxLabel             = page.getByTestId('tax-label');
+    this.totalLabel           = page.getByTestId('total-label');
+    this.finishButton         = page.getByTestId('finish');
+    this.confirmationContainer = page.getByTestId('checkout-complete-container');
+    this.completeHeader       = page.getByTestId('complete-header');
   }
 
-  async verifyCheckoutPageLoaded(): Promise<void> {
-    await expect(this.checkoutForm).toBeVisible();
-    await this.page.waitForURL(/checkout-step-one/);
+  async addBackpackToCart(): Promise<void> {
+    await this.addBackpackButton.click();
   }
 
-  async fillCheckoutInfo(firstName: string, lastName: string, postalCode: string): Promise<void> {
+  async verifyCartBadgeCount(expected: string): Promise<void> {
+    await expect(this.cartBadge).toHaveText(expected);
+  }
+
+  async clickCartIcon(): Promise<void> {
+    await this.cartIcon.click();
+    await this.page.waitForURL('**/cart.html');
+  }
+
+  async verifyCartPageLoaded(): Promise<void> {
+    await expect(this.page).toHaveURL(/cart\.html/);
+  }
+
+  async clickCheckoutButton(): Promise<void> {
+    await this.checkoutButton.click();
+    await this.page.waitForURL('**/checkout-step-one.html');
+  }
+
+  async verifyCheckoutInfoPageLoaded(): Promise<void> {
+    await expect(this.page).toHaveURL(/checkout-step-one\.html/);
+  }
+
+  async fillCheckoutInformation(
+    firstName: string,
+    lastName: string,
+    postalCode: string,
+  ): Promise<void> {
     await this.firstNameInput.fill(firstName);
     await this.lastNameInput.fill(lastName);
     await this.postalCodeInput.fill(postalCode);
   }
 
-  async clickContinue(): Promise<void> {
-    await this.continueBtn.click();
-  }
-}
-
-export class CheckoutOverviewPage {
-  private readonly summaryContainer: Locator;
-  private readonly orderItems: Locator;
-  private readonly finishBtn: Locator;
-  private readonly orderTotal: Locator;
-
-  constructor(private readonly page: Page) {
-    this.summaryContainer = page.locator('.checkout_summary_container');
-    this.orderItems = page.locator('.checkout_item_container');
-    this.finishBtn = page.locator('#finish');
-    this.orderTotal = page.locator('.summary_total_label');
+  async clickContinueButton(): Promise<void> {
+    await this.continueButton.click();
+    await this.page.waitForURL('**/checkout-step-two.html');
   }
 
-  async verifyOrderSummary(): Promise<void> {
-    await expect(this.summaryContainer).toBeVisible();
-    await expect(this.orderItems.first()).toBeVisible();
-    await this.page.waitForURL(/checkout-step-two/);
+  async verifyCheckoutOverviewPageLoaded(): Promise<void> {
+    await expect(this.page).toHaveURL(/checkout-step-two\.html/);
   }
 
-  async clickFinish(): Promise<void> {
-    await this.finishBtn.click();
+  async reviewOrderSummary(): Promise<void> {
+    await expect(this.inventoryItems.first()).toBeVisible();
   }
 
-  async getOrderTotal(): Promise<string> {
-    return this.orderTotal.textContent();
-  }
-}
-
-export class OrderConfirmationPage {
-  private readonly confirmationHeader: Locator;
-  private readonly completeText: Locator;
-  private readonly ponyExpressImage: Locator;
-  private readonly backHomeBtn: Locator;
-
-  constructor(private readonly page: Page) {
-    this.confirmationHeader = page.locator('.complete-header');
-    this.completeText = page.locator('.complete-text');
-    this.ponyExpressImage = page.locator('[alt*="Pony Express"]');
-    this.backHomeBtn = page.locator('#back-to-products');
+  async verifyOrderSummaryVisible(): Promise<void> {
+    await expect(this.subtotalLabel).toBeVisible();
+    await expect(this.taxLabel).toBeVisible();
+    await expect(this.totalLabel).toBeVisible();
   }
 
-  async verifyConfirmationPageDisplayed(): Promise<void> {
-    await expect(this.confirmationHeader).toBeVisible();
-    await this.page.waitForURL(/checkout-complete/);
+  async clickFinishButton(): Promise<void> {
+    await this.finishButton.click();
+    await this.page.waitForURL('**/checkout-complete.html');
   }
 
-  async verifySuccessMessage(): Promise<string> {
-    const messageText = await this.confirmationHeader.textContent();
-    return messageText || '';
+  async verifyConfirmationPageLoaded(): Promise<void> {
+    await expect(this.confirmationContainer).toBeVisible();
   }
 
-  async verifyPageUrl(): Promise<boolean> {
-    return this.page.url().includes('/checkout-complete.html');
+  async verifyThankYouMessage(): Promise<void> {
+    // DOM text is mixed-case; CSS text-transform makes it appear uppercase on screen
+    await expect(this.completeHeader).toHaveText('Thank you for your order!');
+  }
+
+  async verifyCheckoutCompleteUrl(): Promise<void> {
+    await expect(this.page).toHaveURL(/checkout-complete\.html/);
   }
 }
