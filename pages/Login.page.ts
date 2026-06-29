@@ -4,14 +4,18 @@ import { expect } from '@playwright/test';
 export class LoginPage {
   private readonly usernameInput: Locator;
   private readonly passwordInput: Locator;
-  private readonly loginBtn: Locator;
-  private readonly inventoryContainer: Locator;
+  private readonly loginButton: Locator;
+  private readonly pageTitle: Locator;
+  private readonly inventoryList: Locator;
+  private readonly inventoryItems: Locator;
 
   constructor(private readonly page: Page) {
-    this.usernameInput = page.locator('#user-name');
-    this.passwordInput = page.locator('#password');
-    this.loginBtn = page.locator('#login-button');
-    this.inventoryContainer = page.locator('.inventory_container');
+    this.usernameInput  = page.locator('[data-test="username"]');
+    this.passwordInput  = page.locator('[data-test="password"]');
+    this.loginButton    = page.locator('[data-test="login-button"]');
+    this.pageTitle      = page.locator('.title');
+    this.inventoryList  = page.locator('.inventory_list');
+    this.inventoryItems = page.locator('.inventory_item');
   }
 
   async navigate(): Promise<void> {
@@ -26,12 +30,20 @@ export class LoginPage {
     await this.passwordInput.fill(password);
   }
 
-  async clickLoginBtn(): Promise<void> {
-    await this.loginBtn.click();
+  async clickLoginButton(): Promise<void> {
+    await this.loginButton.click();
+    // Wait for redirect to confirm authentication succeeded
+    await this.page.waitForURL('**/inventory.html');
   }
 
-  async verifyLoginSuccess(): Promise<void> {
-    await expect(this.inventoryContainer).toBeVisible();
-    await this.page.waitForURL(/inventory/);
+  async verifyInventoryPageUrl(): Promise<void> {
+    await expect(this.page).toHaveURL(/\/inventory\.html/);
+  }
+
+  async verifyProductsListVisible(): Promise<void> {
+    // Guard: ensure inventory list is rendered before asserting items
+    await this.inventoryList.waitFor({ state: 'visible' });
+    await expect(this.pageTitle).toHaveText('Products');
+    await expect(this.inventoryItems).toHaveCount(6);
   }
 }
